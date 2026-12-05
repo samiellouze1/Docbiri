@@ -14,11 +14,35 @@ identify speakers, let the user choose one, and create a downloadable video
 containing that speaker's segments. Preserve source framing; vertical social
 formatting and captions are not part of the MVP.
 
-The proposed stack is Angular, Java/Spring Boot REST + OpenAPI, PostgreSQL,
-Amazon S3, Amazon SQS, a Python worker on ECS Fargate using FFmpeg, and Amazon
-Transcribe for speaker diarization. See `docs/architecture.md` for the current
-proposed flow and job lifecycle. Do not describe proposed components as
-implemented until they exist.
+The primary personal objective is to learn through building Docbiri and
+demonstrate relevant skills on a CV to improve job-market opportunities.
+Architectural recommendations should consider practical learning and
+employability value alongside product fit, explain those tradeoffs, and avoid
+adding complexity solely for technology exposure.
+
+The proposed stack is Angular, Java/Spring Boot REST + OpenAPI, PostgreSQL, and
+a Python worker using FFmpeg and pretrained speaker diarization. The application
+must run locally without AWS and remain deployable with AWS. Define small
+infrastructure contracts and select storage, job-dispatch, and diarization
+adapters through explicit configuration. The selected job-queue direction is
+RabbitMQ for local development and SQS for AWS. Initial storage choices include
+filesystem or video-capable object storage, and diarization choices include a
+local pretrained model or Transcribe. Additional storage providers can be
+added through adapters; do not imply they are already supported. Spring owns
+job state and persistence. Persist job transitions and dispatch intent
+together using a transactional outbox, then publish asynchronously to the
+configured queue. Delivery may be repeated, so Python workers must make stage
+processing idempotent and report results through private API callbacks rather
+than writing to PostgreSQL.
+The API asks the selected storage adapter for provider-neutral
+upload/download instructions; Angular follows them and confirms upload
+completion, without choosing storage providers or sending presigned URLs to
+the API. Persist provider-neutral media references and account for migration
+when changing storage providers. Keep long-running work asynchronous in every
+mode, fail fast when configured services are unavailable, and do not silently
+fall back to local implementations. See `docs/configuration.md` and
+`ai-context/overview.md` for configuration guidance. Do not describe proposed
+components as implemented until they exist.
 
 Volleyball analysis, automated event/schedule triggers, YouTube publishing,
 context-aware clips, and fixed-duration output are future scope. Automated

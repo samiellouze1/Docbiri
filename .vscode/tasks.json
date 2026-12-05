@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Angular: serve",
+      "type": "shell",
+      "command": "pnpm",
+      "args": ["dev:web"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "angular",
+        "pattern": {
+          "regexp": "^(a)$",
+          "file": 1,
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "endsPattern": "^\\s*Watch mode enabled\\. Watching for file changes\\.\\.\\.\\s*$"
+        }
+      }
+    }
+  ]
+}

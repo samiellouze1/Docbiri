@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Angular: Chrome",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/apps/web",
+      "preLaunchTask": "Angular: serve"
+    },
+    {
+      "name": "Spring Boot API",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.docbiri.api.ApiApplication",
+      "projectName": "api",
+      "cwd": "${workspaceFolder}/apps/api"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Docbiri: Angular + Spring Boot",
+      "configurations": ["Angular: Chrome", "Spring Boot API"],
+      "stopAll": true
+    }
+  ]
+}

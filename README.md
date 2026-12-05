@@ -8,7 +8,10 @@ Upload one podcast video, identify its speakers, choose one, and create a
 downloadable video containing that speaker's segments. The output preserves
 the source framing; vertical social-video formatting is not in the MVP.
 
-See [docs/architecture.md](docs/architecture.md) for the MVP system design.
+See [docs/architecture.md](docs/architecture.md) and its
+[architecture diagram](docs/architecture.svg) for the MVP system design, and
+[docs/configuration.md](docs/configuration.md) for the local and AWS
+configuration options.
 
 ## Future scope
 
@@ -26,11 +29,19 @@ pnpm dev:web
 
 Build the frontend with `pnpm build:web`. The interactive frontend previews
 the upload, speaker selection, and reel-ready states using sample data. It does
-not upload, analyze, edit, or generate video; no backend is connected yet.
+not upload, analyze, edit, or generate video, and is not connected to the API.
+
+The Spring Boot API currently contains the reel-job lifecycle domain model:
+
+```sh
+mvn -f apps/api/pom.xml test
+mvn -f apps/api/pom.xml spring-boot:run
+```
+
+The API does not yet expose workflow endpoints or persist jobs.
 
 ## AI context
 
 See [ai-context/overview.md](ai-context/overview.md) for concise project
-context, [ai-context/diagram.html](ai-context/diagram.html) for the original
-generic trigger model, and [docs/architecture.md](docs/architecture.md) for
-the MVP architecture.
+context and [ai-context/diagram.html](ai-context/diagram.html) for the
+original generic trigger model.

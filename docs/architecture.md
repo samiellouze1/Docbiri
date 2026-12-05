@@ -2,44 +2,44 @@
 
 Build one complete user feature: upload a podcast video, choose a detected
 speaker, and download a video containing that speaker's segments. Keep the
-source framing. This is the proposed design, not implemented functionality.
+source framing.
 
-```mermaid
-flowchart LR
-    User[User] --> Web[Angular app]
+![Selected local and AWS architecture for Docbiri](architecture.svg)
 
-    Web -->|Create job / poll status / choose speaker| API[Spring Boot REST API]
-    API --> DB[(PostgreSQL<br/>job, speakers, timestamps)]
-    API -->|Upload and download URLs| Web
-    Web -->|Upload source / download reel| S3[(Amazon S3<br/>source, audio, transcript, reel)]
-    API -->|Queue analysis or assembly| SQS[[Amazon SQS]]
-
-    SQS --> Worker[Python worker<br/>FFmpeg]
-    Worker -->|Read/write media artifacts| S3
-    Worker -->|Submit extracted audio for diarization| Transcribe[Amazon Transcribe]
-    Transcribe -->|Write speaker-labeled transcript| S3
-    Worker -->|Save speakers, segments, and job status| DB
-    Worker -->|Assemble selected segments with FFmpeg| S3
-```
+The SVG shows the selected target architecture, including local and AWS adapter
+choices. The design is not fully implemented; see
+[configuration.md](configuration.md) for configuration notes and constraints.
 
 ## What happens
 
-1. The API creates an upload job and returns a presigned S3 URL. The browser
-   uploads the video directly to S3, then confirms the upload.
-2. The API queues analysis. The Python worker extracts audio with FFmpeg,
-   stores it in S3, and starts Amazon Transcribe diarization. The worker reads
-   the transcript from S3 and saves speaker labels and timestamps to
-   PostgreSQL.
-3. The app polls the API until speakers are ready, then submits the user's
+1. The API creates an upload job and asks the configured storage adapter for a
+   provider-neutral transfer plan. The browser follows it (through the API for
+   local filesystem storage, or directly to object storage where supported),
+   then confirms the upload.
+2. The API commits the job state and dispatch intent to PostgreSQL in one
+   transaction. The outbox publisher sends the work asynchronously to RabbitMQ
+   locally or SQS on AWS.
+3. The Python worker consumes the message, extracts audio with FFmpeg, runs the
+   configured diarization adapter, and reports speaker labels and timestamps
+   through a private API callback. Spring persists the result.
+4. The app polls the API until speakers are ready, then submits the user's
    speaker selection.
-4. The API saves the selection and queues assembly. The worker uses FFmpeg to
-   cut and join that speaker's segments, writes the reel to S3, and updates the
-   job status.
-5. The app requests a presigned download URL and the user downloads the reel.
+5. The API saves the selection and dispatch intent atomically. The worker uses
+   FFmpeg to cut and join that speaker's segments, stores the reel using the
+   configured storage adapter, and reports completion to the API.
+6. The app requests a provider-neutral download plan and the user downloads
+   the reel.
 
-The API handles requests and job state; the worker handles long-running media
-work. The queue keeps video processing out of web requests. Keep the initial
-UI to upload, job status, speaker selection, and download.
+The API handles requests and owns job state and persistence. It commits job
+changes and queue-dispatch intent together in PostgreSQL, then publishes the
+outbox messages asynchronously. The worker handles long-running media work and
+reports results through private API callbacks rather than writing directly to
+PostgreSQL. Queue delivery can be repeated, so the worker must make processing
+idempotent. Keep the initial UI to upload, job status, speaker selection, and
+download.
+
+Queue delivery may happen more than once. The worker must make each stage
+idempotent; retry only classified transient failures within a bounded limit.
 
 ## Scope
 
