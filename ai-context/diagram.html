@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Docbiri system model</title>
+    <meta
+      name="description"
+      content="Structured system model: alternate triggers invoke the same video processing backend; hosting is independent of trigger."
+    >
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, sans-serif;
+        color: #172033;
+        background: #f5f7fb;
+      }
+
+      body {
+        box-sizing: border-box;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 20px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.8rem;
+      }
+
+      p {
+        margin: 0;
+        color: #536078;
+      }
+
+      .diagram {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr;
+        align-items: center;
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .group {
+        display: grid;
+        gap: 12px;
+      }
+
+      .box {
+        padding: 16px;
+        border: 1px solid #d5dceb;
+        border-radius: 12px;
+        background: white;
+        text-align: center;
+      }
+
+      .box strong,
+      .box span {
+        display: block;
+      }
+
+      .box span {
+        margin-top: 5px;
+        color: #536078;
+        font-size: 0.9rem;
+      }
+
+      .backend {
+        border-color: #9cb8f5;
+        background: #edf3ff;
+      }
+
+      .arrow {
+        color: #71809a;
+        font-size: 1.5rem;
+      }
+
+      @media (max-width: 620px) {
+        .diagram {
+          grid-template-columns: 1fr;
+        }
+
+        .arrow {
+          transform: rotate(90deg);
+          justify-self: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Docbiri system model</h1>
+      <p>
+        Treat triggers, processing workflows, hosting, and delivery as separate
+        concerns. Every trigger invokes the same backend workflows.
+      </p>
+
+      <section aria-labelledby="flow-heading">
+        <h2 id="flow-heading">Job flow</h2>
+        <ol>
+          <li>
+            <strong>Trigger (choose either):</strong>
+            a person submits a job through the frontend, or a channel event or
+            schedule starts an automated job.
+          </li>
+          <li>
+            <strong>Backend:</strong>
+            run the selected video-processing workflow. Deploy this same
+            backend on a long-running server or serverless infrastructure.
+          </li>
+          <li>
+            <strong>Workflow (choose one):</strong>
+            podcast speaker reel, or volleyball play reel.
+          </li>
+          <li>
+            <strong>Result:</strong>
+            a highlight reel composed from the source video; return it to the
+            user or publish it to YouTube in a future automated workflow.
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="diagram-heading">
+        <h2 id="diagram-heading">Diagram</h2>
+        <div class="diagram" aria-label="Triggers flow into shared backend and then to a highlight reel">
+          <section class="group" aria-label="Alternative triggers">
+            <div class="box">
+              <strong>Frontend</strong>
+              <span>Person starts a job</span>
+            </div>
+            <div class="box">
+              <strong>Channel event or schedule</strong>
+              <span>Automated job starts</span>
+            </div>
+          </section>
+
+          <div class="arrow" aria-hidden="true">→</div>
+
+          <section class="box backend">
+            <strong>Shared backend</strong>
+            <span>Podcast or volleyball workflow</span>
+            <span>Server or serverless deployment</span>
+          </section>
+
+          <div class="arrow" aria-hidden="true">→</div>
+
+          <section class="box">
+            <strong>Highlight reel</strong>
+            <span>Return to user or publish to YouTube later</span>
+          </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="constraints-heading">
+        <h2 id="constraints-heading">Current scope constraints</h2>
+        <ul>
+          <li>Hosting model is independent of how a job is triggered.</li>
+          <li>Triggers are not separate product modes.</li>
+          <li>YouTube publishing is planned, not implemented.</li>
+          <li>Context-aware podcast clips and fixed-length volleyball output are future ideas.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
