@@ -1,51 +1,36 @@
 # Docbiri
 
-Docbiri is a project for turning videos into highlight reels made from
-sequences in the original video.
+Docbiri creates highlight reels by selecting sequences from source videos.
 
-## Planned workflows
+## MVP workflow
 
-- **Podcast clips:** identify the people speaking, let the user choose a
-  speaker, and create a video containing that person's segments. Adding the
-  question or conversational context can come later.
-- **Volleyball highlights:** keep the sequences of play and remove interruptions
-  such as timeouts and waits between points.
+Upload one podcast video, identify its speakers, choose one, and create a
+downloadable video containing that speaker's segments. The output preserves
+the source framing; vertical social-video formatting is not in the MVP.
 
-## How jobs can be started
+See [docs/architecture.md](docs/architecture.md) for the MVP system design.
 
-A person can start a job through a frontend, or an event or schedule can start
-one automatically. Both use the same backend workflows. The backend may run
-on a server or in a serverless environment; these are deployment options, not
-different product modes.
+## Future scope
 
-Results may be returned to the user or, in a future automated workflow,
-published to YouTube. Automated publishing is not implemented yet.
-
-## Project status
-
-This is an early scaffold, not a working video-processing application. The
-workspace currently has a minimal TypeScript/tRPC server setup; the `apps/web`
-and `apps/ml` directories are planned but empty.
+Volleyball highlights, automated event/schedule triggers, YouTube publishing,
+captions, and vertical formatting are not part of the MVP.
 
 ## Development
 
-This repository uses pnpm workspaces. Install dependencies with:
+Install dependencies and run the Angular demo:
 
 ```sh
 pnpm install
+pnpm dev:web
 ```
 
-Type-check the server with:
-
-```sh
-pnpm --filter server exec tsc --noEmit -p tsconfig.json
-```
-
-There are no working test or development scripts configured yet.
+Build the frontend with `pnpm build:web`. The interactive frontend previews
+the upload, speaker selection, and reel-ready states using sample data. It does
+not upload, analyze, edit, or generate video; no backend is connected yet.
 
 ## AI context
 
-See [ai-context/overview.md](ai-context/overview.md) for the project and system
-context, [ai-context/diagram.html](ai-context/diagram.html) for a simple
-visual overview, and [docs/architecture.md](docs/architecture.md) for the
-proposed MVP architecture.
+See [ai-context/overview.md](ai-context/overview.md) for concise project
+context, [ai-context/diagram.html](ai-context/diagram.html) for the original
+generic trigger model, and [docs/architecture.md](docs/architecture.md) for
+the MVP architecture.

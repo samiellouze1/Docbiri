@@ -1,0 +1,364 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Docbiri home">
+      <span class="brand-mark" aria-hidden="true">d</span>
+      <span>docbiri</span>
+    </a>
+    <div class="topbar-right">
+      <span class="demo-badge"><span></span> Interactive demo</span>
+      <button class="avatar-button" type="button" aria-label="Demo profile">S</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">PODCAST TO HIGHLIGHTS</p>
+        <h1>Make a speaker reel</h1>
+        <p class="page-description">
+          Find the moments that matter. Keep the voices you want to hear.
+        </p>
+      </div>
+      <button class="text-button" type="button" (click)="reset()">Start over</button>
+    </div>
+
+    <section class="workflow-card" aria-label="Create a speaker reel">
+      <div class="workflow-header">
+        <div
+          class="step-indicator"
+          [class.active]="step() === 'upload'"
+          [class.done]="step() !== 'upload'"
+        >
+          <span class="step-number">1</span>
+          <span>Upload</span>
+        </div>
+        <span class="step-line" [class.complete]="step() !== 'upload'"></span>
+        <div
+          class="step-indicator"
+          [class.active]="step() === 'speakers' || step() === 'analyzing'"
+          [class.done]="step() === 'assembling' || step() === 'complete'"
+        >
+          <span class="step-number">2</span>
+          <span>Choose a speaker</span>
+        </div>
+        <span
+          class="step-line"
+          [class.complete]="step() === 'assembling' || step() === 'complete'"
+        ></span>
+        <div
+          class="step-indicator"
+          [class.active]="step() === 'assembling' || step() === 'complete'"
+        >
+          <span class="step-number">3</span>
+          <span>Your reel</span>
+        </div>
+      </div>
+
+      <div class="workflow-body">
+        @if (step() === 'upload') {
+          <div class="content-narrow">
+            <div class="section-icon upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15.5v3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-3"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <h2>Start with your video</h2>
+            <p class="section-description">
+              Choose a podcast recording and we’ll find who’s speaking.
+            </p>
+
+            <label
+              class="dropzone"
+              [class.drag-active]="dragActive()"
+              [class.has-file]="selectedFile()"
+              (drop)="onDrop($event)"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+            >
+              <input
+                type="file"
+                accept=".mp4,.mov,video/mp4,video/quicktime"
+                aria-label="Choose an MP4 or MOV video"
+                (change)="onFileSelected($event)"
+              />
+              @if (selectedFile(); as file) {
+                <span class="file-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M7 3.75h6.25L18 8.5v11.75H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M13 4v5h5M9 13h6m-6 3h6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="dropzone-title">{{ file.name }}</span>
+                <span class="dropzone-hint"
+                  >{{ formatFileSize(file.size) }} · Ready to continue</span
+                >
+              } @else {
+                <span class="upload-cloud" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <path
+                      d="M10 23.5h13a6 6 0 0 0 .45-11.98A8 8 0 0 0 8.1 13.2 5.2 5.2 0 0 0 10 23.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M16.5 20v-8m0 0-3 3m3-3 3 3"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span class="dropzone-title"
+                  >Drop your video here, or <span class="browse-link">browse files</span></span
+                >
+                <span class="dropzone-hint">MP4 or MOV · Up to 2 GB</span>
+              }
+            </label>
+
+            @if (errorMessage(); as message) {
+              <p class="error-message" role="alert">{{ message }}</p>
+            }
+
+            <div class="action-row">
+              <button
+                class="primary-button"
+                type="button"
+                [disabled]="!selectedFile()"
+                (click)="startAnalysis()"
+              >
+                Continue
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 10h12m0 0-5-5m5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <span class="privacy-note">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path
+                    d="M5.25 7.5V5.25a3.75 3.75 0 1 1 7.5 0V7.5m-8.25 0h9A1.5 1.5 0 0 1 15 9v5.25a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 14.25V9a1.5 1.5 0 0 1 1.5-1.5Z"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Your video stays on this device in this demo
+              </span>
+            </div>
+          </div>
+        } @else if (step() === 'analyzing') {
+          <div class="content-narrow centered-state">
+            <div class="processing-spinner" aria-hidden="true"></div>
+            <p class="eyebrow">DEMO PREVIEW</p>
+            <h2>Finding the speakers</h2>
+            <p class="section-description">
+              We’re showing sample results to preview the experience.
+            </p>
+            <div class="processing-file">
+              <span class="file-icon small" aria-hidden="true">▶</span>
+              <span>{{ selectedFile()?.name }}</span>
+              <span class="processing-label">Previewing</span>
+            </div>
+            <p class="demo-notice">No upload or audio analysis is happening yet.</p>
+          </div>
+        } @else if (step() === 'speakers') {
+          <div class="speaker-content">
+            <div class="success-heading">
+              <div class="section-icon success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="m6 12.5 4 4 8-9"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="eyebrow">SAMPLE ANALYSIS</p>
+                <h2>Who should we focus on?</h2>
+                <p class="section-description">
+                  We found two speakers in your video. Choose one to preview their reel.
+                </p>
+              </div>
+            </div>
+
+            <div class="speaker-list">
+              @for (speaker of speakers; track speaker.id) {
+                <button
+                  type="button"
+                  class="speaker-card"
+                  [class.selected]="selectedSpeakerId() === speaker.id"
+                  [attr.aria-pressed]="selectedSpeakerId() === speaker.id"
+                  (click)="chooseSpeaker(speaker.id)"
+                >
+                  <span class="speaker-avatar">{{
+                    speaker.label === 'Speaker 1' ? '01' : '02'
+                  }}</span>
+                  <span class="speaker-details">
+                    <span class="speaker-name"
+                      >{{ speaker.label }} <span class="sample-tag">Sample</span></span
+                    >
+                    <span class="speaker-meta"
+                      >{{ speaker.segments }} moments · {{ speaker.totalDuration }} total</span
+                    >
+                    <span class="moment-list">
+                      @for (moment of speaker.moments; track moment) {
+                        <span class="moment-chip">{{ moment }}</span>
+                      }
+                      <span class="more-moments"
+                        >+{{ speaker.segments - speaker.moments.length }} more</span
+                      >
+                    </span>
+                  </span>
+                  <span class="radio-indicator" aria-hidden="true"></span>
+                </button>
+              }
+            </div>
+
+            <div class="action-row speaker-actions">
+              <button
+                class="primary-button"
+                type="button"
+                [disabled]="!selectedSpeakerId()"
+                (click)="startAssembly()"
+              >
+                Preview this reel
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 10h12m0 0-5-5m5 5-5 5"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <button class="secondary-button" type="button" (click)="reset()">
+                Choose another video
+              </button>
+            </div>
+            <p class="demo-notice">Speaker names and timestamps are sample data for this demo.</p>
+          </div>
+        } @else if (step() === 'assembling') {
+          <div class="content-narrow centered-state">
+            <div class="processing-spinner" aria-hidden="true"></div>
+            <p class="eyebrow">DEMO PREVIEW</p>
+            <h2>Putting your reel together</h2>
+            <p class="section-description">
+              Previewing what happens after you choose {{ selectedSpeaker?.label }}.
+            </p>
+            <div class="processing-file">
+              <span class="file-icon small" aria-hidden="true">▶</span>
+              <span>{{ selectedFile()?.name }}</span>
+              <span class="processing-label">Previewing</span>
+            </div>
+            <p class="demo-notice">No video is being edited or generated yet.</p>
+          </div>
+        } @else {
+          <div class="complete-content">
+            <div class="complete-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path
+                  d="m8 16.5 5.5 5.5L24 11"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <p class="eyebrow">DEMO PREVIEW</p>
+            <h2>Your speaker reel is ready to preview</h2>
+            <p class="section-description">
+              This is the finished state for {{ selectedSpeaker?.label }}. Real video assembly will
+              be connected later.
+            </p>
+            <div class="reel-placeholder">
+              <div class="reel-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="m9 6 10 6-10 6V6Z" fill="currentColor" />
+                </svg>
+              </div>
+              <div class="reel-placeholder-copy">
+                <strong>{{ selectedFile()?.name }}</strong>
+                <span
+                  >{{ selectedSpeaker?.segments }} sample moments ·
+                  {{ selectedSpeaker?.totalDuration }}</span
+                >
+              </div>
+              <span class="sample-tag">Preview only</span>
+            </div>
+            <div class="not-ready-notice">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+                <path
+                  d="M10 9v4m0-6h.01"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>This demo does not generate or download a video yet.</span>
+            </div>
+            <div class="action-row complete-actions">
+              <button
+                class="primary-button"
+                type="button"
+                disabled
+                title="Video generation is not connected yet"
+              >
+                Download reel
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 14v2.5h12V14"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <button class="secondary-button" type="button" (click)="reset()">
+                Create another reel
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <footer class="workflow-footer">
+        <span class="footer-mark" aria-hidden="true">✦</span>
+        <span>Made for the moments worth keeping.</span>
+        <span class="footer-demo">DEMO · SAMPLE DATA</span>
+      </footer>
+    </section>
+
+    <p class="below-note">Your finished video keeps the original framing and audio.</p>
+  </main>
+</div>
