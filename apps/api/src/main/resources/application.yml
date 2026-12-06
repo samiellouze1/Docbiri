@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${DOCBIRI_DATABASE_URL:jdbc:postgresql://localhost:5432/docbiri}
+    username: ${DOCBIRI_DATABASE_USERNAME:docbiri}
+    password: ${DOCBIRI_DATABASE_PASSWORD:docbiri-local-dev}
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+docbiri:
+  upload:
+    max-size-bytes: ${DOCBIRI_UPLOAD_MAX_SIZE_BYTES:2147483648}
+  storage:
+    provider: ${DOCBIRI_STORAGE_PROVIDER:s3-compatible}
+    endpoint: ${DOCBIRI_STORAGE_ENDPOINT:http://localhost:8333}
+    service-endpoint: ${DOCBIRI_STORAGE_SERVICE_ENDPOINT:http://localhost:8333}
+    region: ${DOCBIRI_STORAGE_REGION:us-east-1}
+    bucket: ${DOCBIRI_STORAGE_BUCKET:docbiri-media}
+    access-key: ${DOCBIRI_STORAGE_ACCESS_KEY:docbiri}
+    secret-key: ${DOCBIRI_STORAGE_SECRET_KEY:docbiri-local-dev}
+    upload-url-ttl: ${DOCBIRI_STORAGE_UPLOAD_URL_TTL:PT15M}
+    cors-allowed-origins: ${DOCBIRI_STORAGE_CORS_ALLOWED_ORIGINS:http://localhost:4200}

@@ -33,17 +33,15 @@ configuration (ports and adapters):
 - PostgreSQL for job metadata, speaker labels, time ranges, and status. Local
   development can use a local PostgreSQL instance; deployment can point to a
   hosted PostgreSQL instance.
-- Media storage contract for video-capable providers. Initial adapters may use
-  local filesystem and Amazon S3; compatible network filesystems, S3-compatible
-  stores, Azure Blob Storage, or Google Cloud Storage can be added with their
-  own adapters when needed. The local adapter transfers through the app;
-  object-store adapters may provide short-lived direct-upload/download URLs.
-  Selected upload boundary: the API asks the configured adapter for a
-  provider-neutral transfer plan and returns it to Angular using a stable
-  response shape. The plan may direct Angular to an API upload endpoint (e.g.
-  local filesystem) or to a short-lived direct-upload URL (e.g. object
-  storage), then Angular confirms completion with the API. Angular never
-  selects providers or sends a presigned URL to the API. Persist opaque media
+- Media storage contract for video-capable providers. Initial choices are
+  SeaweedFS backed by disk for local development and Amazon S3 for AWS. Other
+  providers, such as Azure Blob Storage or Google Cloud Storage, can be added
+  with adapters if they support browser-direct transfers. A plain filesystem or
+  network share is not directly accessible to the browser. The API asks the
+  configured adapter for provider-neutral, temporary transfer instructions;
+  Angular transfers media directly to storage and confirms upload completion
+  with the API. The API never proxies media bytes. Angular never selects
+  providers or sends a presigned URL to the API. Persist opaque media
   references (provider and object key), not local paths or expiring URLs.
   Changing providers requires migration or retaining access to the old
   provider.
@@ -106,12 +104,16 @@ implemented.
   analysis, sample speaker selection, and a clearly labeled reel-ready state.
 - The frontend does not upload or process video and is not connected to a
   backend.
-- `apps/api` is a Java 21 / Spring Boot application. It currently implements
-  and tests the server-owned reel-job lifecycle (`UPLOADING`, `ANALYZING`,
-  `AWAITING_SELECTION`, `ASSEMBLING`, `COMPLETED`, `FAILED`) in memory only;
-  there are no workflow endpoints or persistence yet.
-- RabbitMQ locally and SQS in AWS are the selected queue backends, but neither
-  queue integration nor a Python worker is implemented yet.
+- `apps/api` is a Java 21 / Spring Boot application. It implements
+  `POST /api/v1/reel-jobs`, `GET /api/v1/reel-jobs/{id}`, and
+  `POST /api/v1/reel-jobs/{id}/source/complete`. Jobs and upload metadata are
+  persisted in PostgreSQL. The local S3-compatible storage adapter uses
+  SeaweedFS, returns direct presigned upload plans, and validates uploaded
+  object size and media type. Upload completion transitions the job to
+  `ANALYZING` and stores an analysis dispatch event in the same transaction.
+  The outbox publisher and worker callback flows are not implemented yet.
+- RabbitMQ locally and SQS in AWS are the selected queue backends. RabbitMQ
+  publishing, SQS integration, and the Python worker are not implemented yet.
 - The retry policy is decided but not yet implemented.
 - No AWS account is currently required or assumed for development.
 - The repository retains its pnpm workspace setup and documentation.

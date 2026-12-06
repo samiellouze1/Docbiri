@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16.4
+    environment:
+      POSTGRES_DB: docbiri
+      POSTGRES_USER: docbiri
+      POSTGRES_PASSWORD: docbiri-local-dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - docbiri-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docbiri -d docbiri"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  object-storage:
+    image: chrislusf/seaweedfs:4.56
+    command:
+      - mini
+      - -dir=/data
+      - -s3.allowedOrigins=http://localhost:4200
+    environment:
+      AWS_ACCESS_KEY_ID: docbiri
+      AWS_SECRET_ACCESS_KEY: docbiri-local-dev
+      S3_BUCKET: docbiri-media
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - docbiri-media:/data
+
+volumes:
+  docbiri-postgres:
+  docbiri-media:

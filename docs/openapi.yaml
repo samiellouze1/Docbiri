@@ -1,0 +1,258 @@
+openapi: 3.1.0
+info:
+  title: Docbiri Reel Jobs API
+  version: 1.0.0
+  description: |
+    Contract for creating and tracking a speaker-reel job through source upload.
+    The create, status, and upload-completion endpoints are implemented for the
+    initial local API slice. Analysis dispatch and media processing are not yet
+    implemented.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+paths:
+  /api/v1/reel-jobs:
+    post:
+      operationId: createReelJob
+      summary: Create a reel job and receive source-upload instructions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReelJobRequest"
+      responses:
+        "201":
+          description: Reel job created
+          headers:
+            Location:
+              description: URL of the created reel job
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateReelJobResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+  /api/v1/reel-jobs/{jobId}:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    get:
+      operationId: getReelJob
+      summary: Get the current state of a reel job
+      responses:
+        "200":
+          description: Current reel-job state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReelJob"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/v1/reel-jobs/{jobId}/source/complete:
+    parameters:
+      - $ref: "#/components/parameters/JobId"
+    post:
+      operationId: completeReelJobSourceUpload
+      summary: Confirm that the source upload is complete
+      description: |
+        The client calls this after uploading directly to the target in the
+        upload plan. The API verifies that the media is available before
+        accepting the job for asynchronous analysis. Retrying this request
+        must not dispatch duplicate work; the response contains the job's
+        current state.
+      responses:
+        "202":
+          description: Source accepted for asynchronous analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReelJob"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+
+components:
+  parameters:
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      description: Reel-job identifier
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    CreateReelJobRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - source
+      properties:
+        source:
+          type: object
+          additionalProperties: false
+          required:
+            - fileName
+            - contentType
+            - sizeBytes
+          properties:
+            fileName:
+              type: string
+              minLength: 1
+              maxLength: 512
+              description: Original filename, used as display metadata only
+            contentType:
+              type: string
+              enum:
+                - video/mp4
+                - video/quicktime
+              minLength: 1
+              maxLength: 255
+              description: Client-reported media type; the API validates the uploaded content
+            sizeBytes:
+              type: integer
+              minimum: 1
+              description: Expected source size in bytes; maximum is configurable
+
+    CreateReelJobResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - job
+        - upload
+      properties:
+        job:
+          $ref: "#/components/schemas/ReelJob"
+        upload:
+          $ref: "#/components/schemas/UploadPlan"
+
+    UploadPlan:
+      type: object
+      additionalProperties: false
+      description: |
+        Provider-neutral direct-upload instructions. The client uploads
+        directly to the configured storage target and does not select or
+        persist a storage provider. Media bytes are not sent through the API.
+      required:
+        - method
+        - url
+      properties:
+        method:
+          type: string
+          enum:
+            - PUT
+          description: HTTP method to use for the upload
+        url:
+          type: string
+          format: uri
+          description: Absolute URL of the configured storage upload target
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: Headers required by the upload target, if any
+        expiresAt:
+          type: string
+          format: date-time
+          description: Expiration time for temporary upload instructions, when applicable
+
+    ReelJob:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/ReelJobStatus"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ReelJobStatus:
+      type: string
+      enum:
+        - UPLOADING
+        - ANALYZING
+        - AWAITING_SELECTION
+        - ASSEMBLING
+        - COMPLETED
+        - FAILED
+
+    Problem:
+      type: object
+      description: Error response following RFC 9457
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+
+  responses:
+    BadRequest:
+      description: Request is invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: Operation is not valid for the reel job's current state
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Reel job does not exist
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PayloadTooLarge:
+      description: Source exceeds the configured maximum upload size
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UnsupportedMediaType:
+      description: Uploaded source media type is not supported
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    ServiceUnavailable:
+      description: Configured media storage is unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

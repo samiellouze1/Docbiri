@@ -12,10 +12,9 @@ choices. The design is not fully implemented; see
 
 ## What happens
 
-1. The API creates an upload job and asks the configured storage adapter for a
-   provider-neutral transfer plan. The browser follows it (through the API for
-   local filesystem storage, or directly to object storage where supported),
-   then confirms the upload.
+1. The API creates an upload job and asks the configured storage adapter for
+   provider-neutral, direct-upload instructions. The browser uploads directly
+   to the configured storage service, then confirms the upload with the API.
 2. The API commits the job state and dispatch intent to PostgreSQL in one
    transaction. The outbox publisher sends the work asynchronously to RabbitMQ
    locally or SQS on AWS.
@@ -27,8 +26,14 @@ choices. The design is not fully implemented; see
 5. The API saves the selection and dispatch intent atomically. The worker uses
    FFmpeg to cut and join that speaker's segments, stores the reel using the
    configured storage adapter, and reports completion to the API.
-6. The app requests a provider-neutral download plan and the user downloads
-   the reel.
+6. The app requests provider-neutral, direct-download instructions and the
+   user downloads the reel from the configured storage service.
+
+All configured media storage must support browser-direct transfers. For local
+development, use a self-hosted object-storage service backed by a standard
+disk; a plain filesystem path is not a browser-accessible storage target.
+Spring returns temporary transfer instructions and verifies uploaded media,
+but does not proxy video bytes.
 
 The API handles requests and owns job state and persistence. It commits job
 changes and queue-dispatch intent together in PostgreSQL, then publishes the

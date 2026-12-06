@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1020" viewBox="0 0 1600 1020" role="img" aria-labelledby="title description">
   <title id="title">Docbiri speaker-reel architecture</title>
-  <desc id="description">Selected target architecture for local and AWS deployments. Angular uses a provider-neutral transfer plan from Spring. Spring owns job state and a PostgreSQL transactional outbox. An outbox publisher sends messages to RabbitMQ locally or SQS on AWS. A Python worker processes media, uses the configured storage and diarization adapters, and reports outcomes through Spring callbacks.</desc>
+  <desc id="description">Selected target architecture for local and AWS deployments. Angular uses provider-neutral direct-transfer instructions from Spring and transfers media directly to the configured storage service. Spring owns job state and a PostgreSQL transactional outbox. An outbox publisher sends messages to RabbitMQ locally or SQS on AWS. A Python worker processes media, uses the configured storage and diarization adapters, and reports outcomes through Spring callbacks.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L10,5 L0,10 z" fill="#52627a"/>
@@ -96,10 +96,10 @@
 
   <rect x="265" y="565" width="320" height="220" rx="14" class="card soft-blue"/>
   <text x="289" y="605" class="card-title">Media storage adapter</text>
-  <text x="289" y="640" class="card-line">Local: filesystem via API route</text>
-  <text x="289" y="665" class="card-line">AWS: S3 direct transfer where supported</text>
-  <text x="289" y="690" class="card-line">Source, audio, transcript, final reel</text>
-  <text x="289" y="748" class="card-note">Angular follows the API's transfer plan</text>
+  <text x="289" y="640" class="card-line">Local: disk-backed object storage</text>
+  <text x="289" y="665" class="card-line">AWS: Amazon S3</text>
+  <text x="289" y="690" class="card-line">Browser transfers media directly</text>
+  <text x="289" y="748" class="card-note">API issues provider-neutral transfer plans</text>
 
   <rect x="650" y="565" width="360" height="220" rx="14" class="card"/>
   <rect x="650" y="565" width="360" height="8" rx="4" fill="#32845b"/>
